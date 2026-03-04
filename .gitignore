@@ -1,0 +1,17 @@
+# Môi trường ảo
+venv/
+.venv/
+env/
+
+# Python rác
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Bí mật & Dữ liệu (QUAN TRỌNG)
+.env
+*.db
+*.sqlite3
+
+# Docker rác
+.dockerignore

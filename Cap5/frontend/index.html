@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Web To-Do Cấp 5</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            max-width: 500px;
+            margin: auto;
+        }
+
+        input,
+        button {
+            padding: 10px;
+            margin: 5px 0;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        #todo-list {
+            background: #f9f9f9;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h2>Đăng Nhập</h2>
+    <input type="email" id="email" placeholder="Nhập Email">
+    <input type="password" id="password" placeholder="Nhập Mật khẩu">
+    <button onclick="login()">1. Đăng Nhập Lấy Token</button>
+
+    <hr>
+
+    <h2>Danh sách Công việc của tôi</h2>
+    <button onclick="getTodos()">2. Tải danh sách To-do</button>
+
+    <div id="todo-list">Dữ liệu sẽ hiển thị ở đây...</div>
+
+    <script>
+        // Hàm Đăng Nhập
+        async function login() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            // FastAPI yêu cầu dữ liệu gửi lên dạng Form cho API Login
+            const formData = new URLSearchParams();
+            formData.append('username', email);
+            formData.append('password', password);
+
+            const response = await fetch('http://127.0.0.1:8000/api/v1/auth/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: formData
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                // Lưu Token vào bộ nhớ của trình duyệt
+                localStorage.setItem('my_token', data.access_token);
+                alert("Đăng nhập thành công! Đã lưu Token.");
+            } else {
+                alert("Sai email hoặc mật khẩu!");
+            }
+        }
+
+        // Hàm Lấy To-do
+        async function getTodos() {
+            const token = localStorage.getItem('my_token');
+            if (!token) {
+                alert("Bạn chưa đăng nhập! Không có Token.");
+                return;
+            }
+
+            const response = await fetch('http://127.0.0.1:8000/api/v1/todos/', {
+                method: 'GET',
+                // KẸP TOKEN VÀO HEADER ĐỂ ĐI QUA NGƯỜI GÁC CỔNG
+                headers: { 'Authorization': 'Bearer ' + token }
+            });
+
+            if (response.ok) {
+                const todos = await response.json();
+                // Hiển thị ra màn hình
+                document.getElementById('todo-list').innerHTML = `<pre>${JSON.stringify(todos, null, 2)}</pre>`;
+            } else {
+                alert("Lỗi! Token hết hạn hoặc không hợp lệ.");
+            }
+        }
+    </script>
+</body>
+
+</html>

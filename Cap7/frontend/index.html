@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FastAPI To-Do-List</title>
+    <style>
+        :root {
+            --primary: #4F46E5;
+            --bg: #F3F4F6;
+            --text: #1F2937;
+            --danger: #EF4444;
+            --success: #10B981;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        h1,
+        h2 {
+            text-align: center;
+            color: var(--primary);
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="password"],
+        input[type="datetime-local"],
+        textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+            font-family: inherit;
+        }
+
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            width: 100%;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        .btn-danger {
+            background-color: var(--danger);
+            width: auto;
+        }
+
+        .btn-success {
+            background-color: var(--success);
+            width: auto;
+            padding: 5px 10px;
+            font-size: 0.9em;
+        }
+
+        /* Layout Sections */
+        #app-section {
+            display: none;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--bg);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        /* Filters */
+        .filters {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .filters button {
+            background-color: #E5E7EB;
+            color: var(--text);
+        }
+
+        .filters button:focus,
+        .filters button:active {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        /* Todo Item */
+        .todo-item {
+            border-left: 5px solid var(--primary);
+            background: var(--bg);
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .todo-item.done {
+            border-left-color: var(--success);
+            opacity: 0.7;
+        }
+
+        .todo-item.overdue {
+            border-left-color: var(--danger);
+        }
+
+        .todo-content h3 {
+            margin: 0 0 5px 0;
+        }
+
+        .todo-desc {
+            margin: 5px 0 10px 0;
+            color: #4B5563;
+            font-size: 0.95em;
+        }
+
+        /* Thêm style cho mô tả */
+        .todo-meta {
+            font-size: 0.85em;
+            color: #6B7280;
+        }
+
+        .tag {
+            background: var(--primary);
+            color: white;
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-size: 0.8em;
+            margin-right: 5px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <div id="login-section">
+            <h1>To-Do Pro Đăng Nhập</h1>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="email" placeholder="Nhập email của bạn">
+            </div>
+            <div class="form-group">
+                <label>Mật khẩu</label>
+                <input type="password" id="password" placeholder="Nhập mật khẩu">
+            </div>
+            <button onclick="login()">Đăng Nhập Ngay</button>
+            <p style="text-align: center; font-size: 0.9em; color: #666;">(Hãy đăng ký tài khoản trên Swagger UI trước
+                nhé)</p>
+        </div>
+
+        <div id="app-section">
+            <div class="header">
+                <h2>Xin chào, <span id="user-email">User</span>!</h2>
+                <button class="btn-danger" onclick="logout()">Đăng Xuất</button>
+            </div>
+
+            <div
+                style="background: #fdfdfd; padding: 15px; border: 1px solid #ddd; border-radius: 5px; margin-bottom: 20px;">
+                <h3 style="margin-top: 0;">➕ Thêm công việc mới</h3>
+                <div class="form-group">
+                    <input type="text" id="new-title" placeholder="Tên công việc">
+                </div>
+                <div class="form-group">
+                    <textarea id="new-description" placeholder="Mô tả chi tiết" rows="2"></textarea>
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <div class="form-group" style="flex: 1;">
+                        <label style="font-size: 0.8em;">Deadline</label>
+                        <input type="datetime-local" id="new-deadline">
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label style="font-size: 0.8em;">Nhãn</label>
+                        <input type="text" id="new-tags" placeholder="work, urgent...">
+                    </div>
+                </div>
+                <button onclick="createTodo()">Lưu Công Việc</button>
+            </div>
+
+            <div class="filters">
+                <button onclick="loadTodos('')">Tất cả</button>
+                <button onclick="loadTodos('today')">📌 Hôm nay</button>
+                <button onclick="loadTodos('overdue')">⚠️ Quá hạn</button>
+            </div>
+
+            <div id="todo-list">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://127.0.0.1:8000/api/v1';
+
+        // Khởi tạo: Kiểm tra xem đã có Token chưa
+        window.onload = () => {
+            if (localStorage.getItem('access_token')) {
+                showApp();
+                loadTodos();
+            }
+        };
+
+        // 1. CHỨC NĂNG ĐĂNG NHẬP
+        async function login() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            const formData = new URLSearchParams();
+            formData.append('username', email);
+            formData.append('password', password);
+
+            try {
+                const res = await fetch(`${API_URL}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: formData
+                });
+
+                if (res.ok) {
+                    const data = await res.json();
+                    localStorage.setItem('access_token', data.access_token);
+                    document.getElementById('user-email').innerText = email;
+                    showApp();
+                    loadTodos();
+                } else {
+                    alert("Đăng nhập thất bại! Sai email hoặc mật khẩu.");
+                }
+            } catch (err) {
+                alert("Không thể kết nối tới Server. Hãy chắc chắn Uvicorn đang chạy!");
+            }
+        }
+
+        // 2. CHỨC NĂNG ĐĂNG XUẤT
+        function logout() {
+            localStorage.removeItem('access_token');
+            document.getElementById('login-section').style.display = 'block';
+            document.getElementById('app-section').style.display = 'none';
+        }
+
+        function showApp() {
+            document.getElementById('login-section').style.display = 'none';
+            document.getElementById('app-section').style.display = 'block';
+        }
+
+        function getAuthHeaders() {
+            return {
+                'Authorization': 'Bearer ' + localStorage.getItem('access_token'),
+                'Content-Type': 'application/json'
+            };
+        }
+
+        // 3. TẠO CÔNG VIỆC MỚI
+        async function createTodo() {
+            const title = document.getElementById('new-title').value;
+            const description = document.getElementById('new-description').value; // Lấy dữ liệu mô tả
+            const deadlineInput = document.getElementById('new-deadline').value;
+            const tagsInput = document.getElementById('new-tags').value;
+
+            if (!title) return alert("Vui lòng nhập tên công việc!");
+
+            // Gắn mô tả vào payload
+            let payload = { title: title, is_done: false };
+            if (description) payload.description = description;
+
+            if (deadlineInput) {
+                payload.due_date = new Date(deadlineInput).toISOString();
+            }
+
+            if (tagsInput) {
+                payload.tags = tagsInput.split(',').map(tag => tag.trim()).filter(tag => tag);
+            }
+
+            const res = await fetch(`${API_URL}/todos/`, {
+                method: 'POST',
+                headers: getAuthHeaders(),
+                body: JSON.stringify(payload)
+            });
+
+            if (res.ok) {
+                // Reset toàn bộ Form
+                document.getElementById('new-title').value = '';
+                document.getElementById('new-description').value = '';
+                document.getElementById('new-deadline').value = '';
+                document.getElementById('new-tags').value = '';
+                loadTodos();
+            } else {
+                alert("Lỗi khi tạo công việc!");
+            }
+        }
+
+        // 4. LẤY DANH SÁCH
+        async function loadTodos(filter = '') {
+            let endpoint = `${API_URL}/todos/`;
+            if (filter === 'today') endpoint = `${API_URL}/todos/today`;
+            if (filter === 'overdue') endpoint = `${API_URL}/todos/overdue`;
+
+            const res = await fetch(endpoint, {
+                method: 'GET',
+                headers: getAuthHeaders()
+            });
+
+            if (res.status === 401 || res.status === 403) {
+                alert("Phiên đăng nhập hết hạn!");
+                logout();
+                return;
+            }
+
+            const todos = await res.json();
+            renderTodos(todos);
+        }
+
+        // 5. ĐÁNH DẤU HOÀN THÀNH
+        async function completeTodo(id) {
+            const res = await fetch(`${API_URL}/todos/${id}/complete`, {
+                method: 'POST',
+                headers: getAuthHeaders()
+            });
+            if (res.ok) loadTodos();
+        }
+
+        // HÀM VẼ GIAO DIỆN
+        function renderTodos(todos) {
+            const listDiv = document.getElementById('todo-list');
+            listDiv.innerHTML = '';
+
+            if (todos.length === 0) {
+                listDiv.innerHTML = '<p style="text-align:center; color:#888;">Không có công việc nào!</p>';
+                return;
+            }
+
+            todos.forEach(todo => {
+                let tagsHtml = '';
+                if (todo.tags && todo.tags.length > 0) {
+                    tagsHtml = todo.tags.map(t => `<span class="tag">${t}</span>`).join('');
+                }
+
+                let itemClass = 'todo-item';
+                if (todo.is_done) itemClass += ' done';
+
+                // Sinh HTML hiển thị Mô tả (nếu có)
+                let descHtml = todo.description ? `<div class="todo-desc">📝 ${todo.description}</div>` : '';
+
+                listDiv.innerHTML += `
+                <div class="${itemClass}">
+                    <div class="todo-content" style="flex: 1; padding-right: 15px;">
+                        <h3>${todo.title}</h3>
+                        ${descHtml} <div class="todo-meta">
+                            ${tagsHtml} 
+                            ${todo.due_date ? `⏳ Hạn chót: <b>${todo.due_date}</b>` : 'Không có hạn'}
+                        </div>
+                    </div>
+                    <div>
+                        ${todo.is_done
+                        ? '<span style="color:var(--success); font-weight:bold;">Đã xong ✔️</span>'
+                        : `<button class="btn-success" onclick="completeTodo(${todo.id})">Hoàn thành</button>`
+                    }
+                    </div>
+                </div>
+            `;
+            });
+        }
+    </script>
+</body>
+
+</html>
