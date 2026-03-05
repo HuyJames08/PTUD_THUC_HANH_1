@@ -15,10 +15,22 @@ Dự án quản lý công việc (To-Do List) được xây dựng bằng **Fast
 
   
 - **Cấp 1:** Khởi tạo FastAPI và CRUD cơ bản lưu trữ trong RAM.
-  - Tạo To-Do-List
-<img width="1915" height="868" alt="image" src="https://github.com/user-attachments/assets/f1d610cc-9e9e-4112-af42-5c7687e0c5a9" />
-<br>
-  - Xem 
+   1. Tạo To-Do-List
+  <img width="1915" height="868" alt="image" src="https://github.com/user-attachments/assets/f1d610cc-9e9e-4112-af42-5c7687e0c5a9" />
+  2. Xem To-Do-List vừa tạo
+  <br>
+  <img width="418" height="282" alt="image" src="https://github.com/user-attachments/assets/f29423a6-2e35-4040-b746-eee889075bc1" />
+  3. Cập nhật dữ liệu
+  <img width="1596" height="808" alt="image" src="https://github.com/user-attachments/assets/23d56ac7-ac59-48a5-ab96-8173e93f9fd4" />
+  <br>
+  <img width="427" height="262" alt="image" src="https://github.com/user-attachments/assets/07e28cc1-9b1c-4acb-a493-1e85a9e17a28" />
+  4. Xóa dữ liệu
+  <img width="1596" height="651" alt="image" src="https://github.com/user-attachments/assets/3ec96c40-9e51-479f-88d2-55f68c245ab2" />
+  <br>
+  <img width="434" height="187" alt="image" src="https://github.com/user-attachments/assets/6dddbeab-05ba-4a8a-b405-da07c2f56c21" />
+
+
+
   
 - **Cấp 2:** Validation dữ liệu chuyên sâu, hỗ trợ Filter (is_done), Search (q), Sort và Pagination.
   
@@ -64,4 +76,32 @@ venv\Scripts\activate
 ```bash
 python3 -m venv venv
 source venv/bin/activate
+```
+**Bước 3: Cài đặt các thư viện cần thiết**
+```bash
+pip install -r requirements.txt
+```
+**Bước 4: Thiết lập biến môi trường**
+Tạo một file có tên là `.env` ở thư mục gốc của dự án (ngang hàng với file `main.py`) và thêm nội dung sau:
+```bash
+DATABASE_URL=sqlite:///./app.db
+SECRET_KEY=chuoi_ky_tu_bi_mat_cua_ban_tu_tao
+ACCESS_TOKEN_EXPIRE_MINUTES=60
+```
+**Bước 5: Khởi tạo Cơ sở dữ liệu (Migration)**
+```bash
+alembic upgrade head
+```
+**Bước 7: Di chuyển đến thư mục cần xem**
+```bash
+cd Cap0 (Bạn có thể thay bằng cấp khác)
+```
+**Bước 6: Khởi chạy Server Backend**
+- Nếu Cap0:
+```bash
+uvicorn main:app --reload
+```
+- Nếu Cap4, Cap5, Cap6, Cap7:
+```bash
+uvicorn app.main:app --reload
 ```
