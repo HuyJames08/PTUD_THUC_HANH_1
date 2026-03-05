@@ -55,9 +55,13 @@ cd LeDucHoa_PTUD_TH1
 **Bước 2: Tạo và kích hoạt môi trường ảo (Virtual Environment)**
 
 # Đối với Windows:
+```bash
 python -m venv venv
 venv\Scripts\activate
+```
 
 # Đối với macOS/Linux:
+```bash
 python3 -m venv venv
 source venv/bin/activate
+```
