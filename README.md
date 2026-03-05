@@ -83,3 +83,47 @@ Tích hợp **SQLAlchemy ORM** và **Alembic** để quản lý Cơ sở dữ li
 ```bash
 git clone [https://github.com/phoret17/LeDucHoa_PTUD_TH1.git](https://github.com/phoret17/LeDucHoa_PTUD_TH1.git)
 cd LeDucHoa_PTUD_TH1
+**Bước 2: Tạo và kích hoạt môi trường ảo (Virtual Environment)**
+
+# Đối với Windows:
+```bash
+python -m venv venv
+venv\Scripts\activate
+```
+
+# Đối với macOS/Linux:
+```bash
+python3 -m venv venv
+source venv/bin/activate
+```
+**Bước 3: Cài đặt các thư viện cần thiết**
+```bash
+pip install -r requirements.txt
+```
+**Bước 4: Thiết lập biến môi trường**
+Tạo một file có tên là `.env` ở thư mục gốc của dự án (ngang hàng với file `main.py`) và thêm nội dung sau:
+```bash
+DATABASE_URL=sqlite:///./app.db
+SECRET_KEY=chuoi_ky_tu_bi_mat_cua_ban_tu_tao
+ACCESS_TOKEN_EXPIRE_MINUTES=60
+```
+**Bước 5: Khởi tạo Cơ sở dữ liệu (Migration)**
+```bash
+alembic upgrade head
+```
+**Bước 7: Di chuyển đến thư mục cần xem**
+```bash
+cd Cap0 (Bạn có thể thay bằng cấp khác)
+```
+**Bước 6: Khởi chạy Server Backend**
+- Nếu Cap0:
+```bash
+uvicorn main:app --reload
+```
+- Nếu Cap4, Cap5, Cap6, Cap7:
+```bash
+uvicorn app.main:app --reload
+```
+Tài liệu API (Swagger UI): Truy cập `http://127.0.0.1:8000/docs` để test API trực tiếp.
+
+Giao diện Web: Mở trực tiếp file `frontend/index.html` trên trình duyệt để sử dụng ứng dụng.
