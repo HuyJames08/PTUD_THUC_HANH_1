@@ -18,8 +18,8 @@ Các công nghệ sử dụng trong dự án:
 
 | Thông tin |                |
 | --------- | -------------- |
-| Họ và tên | **Lê Đức Hòa** |
-| MSSV      | **23632141**   |
+| Họ và tên | **Nguyễn Minh Huy** |
+| MSSV      | **23635041**   |
 | Lớp       | **DHKHDL19A**  |
 
 ---
